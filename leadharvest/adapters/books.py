@@ -1,10 +1,12 @@
 """Adapter for books.toscrape.com, a public demo/practice scraping target.
 
 Deliberately simple: it only reads the flat catalogue pages
-(catalogue/page-N.html). Category is not filled in from these pages --
-getting it would require one extra request per book to that book's
-detail page, which we skip to keep this demo adapter's request volume
-low and its logic straightforward.
+(catalogue/page-N.html). Category is left as None -- getting the real
+category would require one extra request per book to that book's detail
+page, which we skip to keep this demo adapter's request volume low and
+its logic straightforward. The Excel exporter omits the Category column
+entirely when it's None for every item, rather than show a column full
+of a fabricated placeholder.
 """
 
 import re
@@ -49,7 +51,7 @@ class BooksAdapter(SiteAdapter):
                     price=price,
                     availability=availability,
                     rating=rating,
-                    category="Unknown",
+                    category=None,
                     product_url=product_url,
                     source_site=self.name,
                     scraped_at="",

@@ -26,7 +26,7 @@ def test_parses_expected_fields_for_first_item():
     assert first.price == 51.77
     assert first.availability == "In stock"
     assert first.rating == 3
-    assert first.category == "Unknown"
+    assert first.category is None
     assert first.product_url == "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
     assert first.source_site == "books"
 

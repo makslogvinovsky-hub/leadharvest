@@ -129,6 +129,9 @@ Each run produces a single `.xlsx` workbook with two sheets:
 - Auto-filter enabled across the full data range.
 - Readable, fixed column widths.
 - One row per unique scraped record.
+- Price is a real number (not text), formatted `0.00` so it sums, sorts, and filters correctly.
+- Scraped At is shown as a short `YYYY-MM-DD HH:MM UTC` string (the progress JSON keeps full ISO precision).
+- The Category column is only included when at least one item actually has a category — an adapter that never populates it (like the books demo adapter) won't produce a column of repeated placeholder text.
 
 **`Summary`**
 
@@ -250,6 +253,6 @@ Ideas intentionally **not** implemented in this MVP, kept here as future possibi
 
 ## Notes
 
-- The `category` field is deliberately hardcoded to `"Unknown"` for the books adapter: the catalog listing pages don't expose category, and fetching it would require one extra request per book. Kept out to keep the demo adapter's request volume low and its logic simple.
+- The `category` field is left as `None` for the books adapter: the catalog listing pages don't expose category, and fetching it would require one extra request per book. Kept out to keep the demo adapter's request volume low and its logic simple — and the Excel exporter omits the Category column entirely rather than show a fabricated placeholder.
 - End-of-catalog detection relies on the site returning HTTP 404 for a page past the last one, rather than parsing "Page X of Y" text — this keeps pagination logic uniform with the fetcher's existing error signaling.
 - This project targets Windows, macOS, and Linux equally at the code level; the "verified on Windows" invocation note above reflects where this specific build was tested, not a platform limitation.
