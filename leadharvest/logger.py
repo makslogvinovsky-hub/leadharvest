@@ -24,4 +24,13 @@ def setup_logging(out_path: str, verbose: bool = False) -> logging.Logger:
     console_handler.setFormatter(logging.Formatter("%(message)s"))
     logger.addHandler(console_handler)
 
+    # Full tracebacks go here only -- this logger has no console handler,
+    # so unexpected errors never dump technical detail onto a
+    # non-programmer's screen (see CLAUDE.md Language Conventions).
+    file_only_logger = logging.getLogger("leadharvest.file_only")
+    file_only_logger.setLevel(logging.DEBUG)
+    file_only_logger.propagate = False
+    file_only_logger.handlers.clear()
+    file_only_logger.addHandler(file_handler)
+
     return logger

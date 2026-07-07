@@ -52,6 +52,7 @@ def fetch(url: str, *, timeout: float = DEFAULT_TIMEOUT) -> httpx.Response:
     last_error: Exception | None = None
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
+        logger.debug("Fetching %s (attempt %d/%d).", url, attempt, MAX_ATTEMPTS)
         try:
             response = httpx.get(url, headers=headers, timeout=timeout, follow_redirects=True)
         except (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError) as exc:

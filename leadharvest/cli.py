@@ -38,9 +38,25 @@ def scrape(
     verbose: bool = typer.Option(False, "--verbose", help="Show detailed log output in the console."),
 ) -> None:
     """Scrape a catalog site and save the results to an Excel file."""
-    logger = setup_logging(out, verbose)
+    setup_logging(out, verbose)
     cli_logger = logging.getLogger("leadharvest.cli")
 
+    try:
+        _run_scrape(site, pages, out, resume, delay, cli_logger)
+    except typer.Exit:
+        raise
+    except Exception as exc:
+        cli_logger.error("Unexpected error during scraping: %s", exc)
+        logging.getLogger("leadharvest.file_only").exception("Full technical details:")
+        typer.echo(
+            "Something unexpected went wrong and scraping was stopped. "
+            "See the log file next to your output for technical details. "
+            "If progress was saved, you can try again with --resume."
+        )
+        raise typer.Exit(code=EXIT_ERROR)
+
+
+def _run_scrape(site: str, pages: int, out: str, resume: bool, delay: float, cli_logger: logging.Logger) -> None:
     if site not in ADAPTERS:
         typer.echo(f"Unknown site '{site}'. Available sites: {', '.join(ADAPTERS)}.")
         raise typer.Exit(code=EXIT_ERROR)
