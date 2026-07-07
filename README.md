@@ -1,5 +1,9 @@
 # LeadHarvest
 
+[![Tests](https://github.com/maksl/leadharvest/actions/workflows/tests.yml/badge.svg)](https://github.com/maksl/leadharvest/actions/workflows/tests.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 A resilient command-line scraper that collects catalog data into clean, ready-to-use Excel reports.
 
 LeadHarvest is built to behave like a real internal data-collection tool: it fetches pages politely, checks `robots.txt` before scraping, paginates through a catalog, survives interruptions without losing or duplicating data, and writes a clean, validated Excel workbook — all with plain-language logs a non-programmer could follow.
