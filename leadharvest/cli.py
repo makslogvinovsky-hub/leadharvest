@@ -10,7 +10,7 @@ from leadharvest.excel_exporter import export_to_excel
 from leadharvest.fetcher import FetchError
 from leadharvest.logger import setup_logging
 from leadharvest.pagination import iter_pages
-from leadharvest.resume import STATUS_COMPLETED, ProgressState, plan_resume
+from leadharvest.resume import STATUS_COMPLETED, ProgressState, StateCorruptedError, plan_resume
 from leadharvest.robots import RobotsDisallowedError
 from leadharvest.robots import check as robots_check
 
@@ -65,8 +65,25 @@ def _run_scrape(site: str, pages: int, out: str, resume: bool, delay: float, cli
     cli_logger.info("Started scraping %s catalog.", site)
     cli_logger.info("Requested pages: %d. Output file: %s.", pages, out)
 
-    existing_state = ProgressState.load(out)
-    decision = plan_resume(resume, existing_state, pages)
+    try:
+        existing_state = ProgressState.load(out)
+    except StateCorruptedError as exc:
+        if resume:
+            cli_logger.error(str(exc))
+            typer.echo(
+                "The saved progress file is damaged and can't be used to resume. "
+                "Delete the '<out>.progress.json' file next to your output and run "
+                "the command again without --resume to start over."
+            )
+            raise typer.Exit(code=EXIT_ERROR)
+        cli_logger.warning("The previous progress file is unreadable and will be ignored; starting fresh.")
+        existing_state = None
+
+    decision = plan_resume(resume, existing_state, pages, site)
+
+    if decision.action == "site_mismatch":
+        cli_logger.error(decision.message)
+        raise typer.Exit(code=EXIT_ERROR)
 
     if decision.message:
         if decision.action in ("fresh_warn_in_progress", "fresh_warn_completed"):

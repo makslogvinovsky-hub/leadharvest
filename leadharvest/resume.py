@@ -18,6 +18,10 @@ STATUS_IN_PROGRESS = "in_progress"
 STATUS_COMPLETED = "completed"
 
 
+class StateCorruptedError(Exception):
+    """Raised when a progress file exists but its contents are unreadable or invalid."""
+
+
 def progress_path(out_path: str) -> Path:
     return Path(f"{out_path}.progress.json")
 
@@ -50,9 +54,12 @@ class ProgressState:
         path = progress_path(out_path)
         if not path.exists():
             return None
-        data = json.loads(path.read_text(encoding="utf-8"))
-        data.pop("schema_version", None)
-        return cls(**data)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data.pop("schema_version", None)
+            return cls(**data)
+        except (json.JSONDecodeError, TypeError) as exc:
+            raise StateCorruptedError(f"Progress file '{path}' is unreadable or invalid: {exc}") from exc
 
     def delete(self) -> None:
         path = progress_path(self.out_path)
@@ -64,14 +71,16 @@ class ProgressState:
 class ResumeDecision:
     """What the CLI should do, given --resume, any existing state, and the requested page count."""
 
-    action: str  # "fresh_silent" | "fresh_warn_in_progress" | "fresh_warn_completed" | "fresh_no_previous" | "continue" | "already_complete"
+    action: str  # "fresh_silent" | "fresh_warn_in_progress" | "fresh_warn_completed" | "fresh_no_previous" | "continue" | "already_complete" | "site_mismatch"
     message: Optional[str]
     start_page: int
     effective_pages: int
     state: Optional[ProgressState]  # state to continue from ("continue"), or None to start a new one
 
 
-def plan_resume(resume: bool, existing: Optional[ProgressState], requested_pages: int) -> ResumeDecision:
+def plan_resume(
+    resume: bool, existing: Optional[ProgressState], requested_pages: int, requested_site: str
+) -> ResumeDecision:
     """Decide what to do for this run. See CLAUDE.md / README Resume Mode for the six-case matrix."""
 
     if not resume:
@@ -95,6 +104,14 @@ def plan_resume(resume: bool, existing: Optional[ProgressState], requested_pages
     if existing is None:
         message = f"No previous progress found. Starting a new scrape from page 1."
         return ResumeDecision("fresh_no_previous", message, 1, requested_pages, None)
+
+    if existing.site != requested_site:
+        message = (
+            f"The saved progress for '{existing.out_path}' belongs to site '{existing.site}', "
+            f"but you requested '{requested_site}'. Use a different --out, or delete the "
+            f"progress file to start fresh."
+        )
+        return ResumeDecision("site_mismatch", message, existing.completed_pages + 1, existing.requested_pages, None)
 
     if existing.status == STATUS_COMPLETED:
         message = (

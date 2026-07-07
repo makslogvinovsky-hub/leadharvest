@@ -25,3 +25,6 @@ htmlcov/
 .DS_Store
 Thumbs.db
 ~$*.xlsx
+
+# Claude Code local settings
+.claude/
