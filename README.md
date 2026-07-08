@@ -244,8 +244,9 @@ python -m leadharvest scrape --site books --pages 3 --out demo.xlsx
 
 ![Terminal output of a 3-page demo scrape](assets/screenshots/terminal_demo.svg)
 
-<!-- Placeholder: excel_output.png — screenshot of the generated workbook, to be added manually. -->
-<!-- ![Excel output](assets/screenshots/excel_output.png) -->
+The generated workbook, with frozen header row and auto-filter enabled:
+
+![Excel output showing the Results sheet](assets/screenshots/excel_output.png)
 
 ## Roadmap
 
