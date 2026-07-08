@@ -263,3 +263,4 @@ Ideas intentionally **not** implemented in this MVP, kept here as future possibi
 - The `category` field is left as `None` for the books adapter: the catalog listing pages don't expose category, and fetching it would require one extra request per book. Kept out to keep the demo adapter's request volume low and its logic simple — and the Excel exporter omits the Category column entirely rather than show a fabricated placeholder.
 - End-of-catalog detection relies on the site returning HTTP 404 for a page past the last one, rather than parsing "Page X of Y" text — this keeps pagination logic uniform with the fetcher's existing error signaling.
 - This project targets Windows, macOS, and Linux equally at the code level; the "verified on Windows" invocation note above reflects where this specific build was tested, not a platform limitation.
+- Pairs well with [DataScrub](https://github.com/makslogvinovsky-hub/datascrub) — harvest the data, then clean and analyze it.
