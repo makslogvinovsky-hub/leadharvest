@@ -236,10 +236,16 @@ leadharvest/
 
 ## Screenshots
 
-_Placeholder — screenshots to be added manually._
+A real run of the demo command, output captured verbatim:
 
-<!-- e.g. ![CLI run](assets/screenshots/cli-run.png) -->
-<!-- e.g. ![Excel output](assets/screenshots/excel-output.png) -->
+```
+python -m leadharvest scrape --site books --pages 3 --out demo.xlsx
+```
+
+![Terminal output of a 3-page demo scrape](assets/screenshots/terminal_demo.svg)
+
+<!-- Placeholder: excel_output.png — screenshot of the generated workbook, to be added manually. -->
+<!-- ![Excel output](assets/screenshots/excel_output.png) -->
 
 ## Roadmap
 
